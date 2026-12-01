@@ -81,7 +81,7 @@ sub create_workdir {
     my $dir = tempdir(CLEANUP => 1);
     foreach my $name (keys %$files) {
         my $path = File::Spec->catfile($dir, $name);
-        open my $fh, '>', $path or die $!;
+        open my $fh, '>:raw', $path or die $!;
         print $fh $files->{$name};
         close $fh;
     }
@@ -180,6 +180,13 @@ my $wd11 = create_workdir({
     'file1.txt'     => 'content1'
 });
 is(verify_signature(workdir => $wd11), 1, "Success with valid signature at end of manifest");
+my $content2_crlf = $content2;
+$content2_crlf =~ s/\n/\r\n/g;
+my $wd11_crlf = create_workdir({
+    'signature.sig' => $content2_crlf,
+    'file1.txt'     => 'content1'
+});
+is(verify_signature(workdir => $wd11_crlf), 1, "Success with valid signature after a CRLF delimiter");
 
 # 12. Multiple files
 my $manifest3 = $header . get_sha512('c1') . " f1.txt\n" . get_sha512('c2') . " f2.txt\n";

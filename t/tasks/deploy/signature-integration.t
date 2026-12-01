@@ -104,6 +104,9 @@ subtest 'Signing tool and real crypto backends interoperate' => sub {
             write_file($signature_file, "$crlf_signature\r\n$crlf_manifest");
             ok($task->_verifySignature(workdir => $workdir, verify => $verify, job => $job),
                 'Signed CRLF bytes are preserved');
+            write_file($signature_file, "$crlf_manifest\r\n# Signature: $crlf_signature");
+            ok($task->_verifySignature(workdir => $workdir, verify => $verify, job => $job),
+                'The CRLF before a trailing signature is excluded from the signed bytes');
             my $normalized = $crlf_manifest;
             $normalized =~ s/\r\n/\n/g;
             write_file($signature_file, "$crlf_signature\n$normalized");
