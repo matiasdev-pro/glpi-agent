@@ -4,6 +4,7 @@ use strict;
 use warnings;
 
 use English qw(-no_match_vars);
+use Fcntl qw(S_IRWXU);
 use File::Glob;
 use File::Spec;
 use File::Path qw(make_path);
@@ -82,7 +83,7 @@ sub createWorkDir {
     my ($self, $uuid) = @_;
 
     my $base = File::Spec->catdir($self->{path}, 'workdir');
-    make_path($base, { mode => 0700 });
+    make_path($base, { mode => S_IRWXU });
     my $key = $self->{config}->{'deploy-public-key'};
     my $path;
     if (!empty($key)) {

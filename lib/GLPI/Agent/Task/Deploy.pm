@@ -8,6 +8,7 @@ use warnings;
 use parent 'GLPI::Agent::Task';
 
 use UNIVERSAL::require;
+use Fcntl qw(S_IWGRP S_IWOTH);
 use File::Spec;
 
 use GLPI::Agent::HTTP::Client::Fusion;
@@ -479,7 +480,7 @@ sub _signatureVerifier {
     # Interpret an exact hex key as a key, never as a path.
     if ($publicKey !~ /\A[0-9a-fA-F]{64}\z/ && -f $publicKey) {
         my @stat = stat($publicKey);
-        if ($^O ne 'MSWin32' && (!@stat || ($stat[2] & 022))) {
+        if ($^O ne 'MSWin32' && (!@stat || ($stat[2] & (S_IWGRP | S_IWOTH)))) {
             $logger->error("Security check error: public key file $publicKey is group/world-writable or inaccessible");
             return;
         }
