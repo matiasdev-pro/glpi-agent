@@ -533,7 +533,7 @@ sub _verifySignature {
     if ($content =~ /^([a-f0-9]{128})\r?\n(.*)/s) {
         $sigHex = $1;
         $manifestContent = $2;
-    } elsif ($content =~ /^(.*)\r?\n# Signature: ([a-f0-9]{128})\s*$/s) {
+    } elsif ($content =~ /^(.*?)\r?\n# Signature: ([a-f0-9]{128})\s*$/s) {
         $manifestContent = $1;
         $sigHex = $2;
     } else {
